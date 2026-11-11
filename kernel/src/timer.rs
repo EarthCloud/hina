@@ -37,11 +37,11 @@ pub fn get_ticks() -> usize {
 
 /// Initialize timer, turn on clock interrupt
 pub fn init() {
+    set_next();
+
     let sie = r_sie();
     w_sie(sie | SIE_STIE);
 
     let sstatus = r_sstatus();
     w_sstatus(sstatus | SSTATUS_SIE);
-
-    set_next();
 }

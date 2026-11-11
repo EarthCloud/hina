@@ -79,7 +79,7 @@ pub fn console_write(bytes: &[u8]) {
     }
 }
 
-/// Add timer interrupt when time > stime_val
+/// Program the timer to fire at absolute time `stime_val`.
 pub fn set_timer(stime_val: u64) -> isize {
     let (err, _) = sbi_call(
         SBI_TIME_EXT,

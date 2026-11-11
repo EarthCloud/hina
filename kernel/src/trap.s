@@ -109,3 +109,5 @@ trap_entry:
     ld       sp, 16(sp)
     sret
 
+    .size    trap_entry, . - trap_entry
+

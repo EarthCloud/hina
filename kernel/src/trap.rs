@@ -1,4 +1,4 @@
-//! Trap entry initialization and the minimal L1a diagnostic handler.
+//! Trap entry initialization and trap dispatch.
 
 use crate::csr::SCAUSE_CODE_MASK;
 use crate::csr::SCAUSE_INTERRUPT;
@@ -9,7 +9,8 @@ use crate::timer::get_ticks;
 use crate::timer::set_next;
 use crate::timer::tick;
 
-/// Very first TrapFrame, aligned with 16-bits
+/// Trap frame saved by `trap_entry` in trap.s.
+/// Its layout must match the offsets used by trap.s.
 #[allow(dead_code)] // constructed by trap_entry in trap.s
 #[repr(C)]
 pub struct TrapFrame {
@@ -19,6 +20,17 @@ pub struct TrapFrame {
     pub scause: usize,
     pub stval: usize,
 }
+
+const _: () = assert!(core::mem::size_of::<TrapFrame>() == 288);
+const _: () = assert!(core::mem::align_of::<TrapFrame>() >= 8);
+const _: () = assert!(core::mem::offset_of!(TrapFrame, sepc) == 256);
+const _: () = assert!(core::mem::offset_of!(TrapFrame, sstatus) == 264);
+const _: () = assert!(core::mem::offset_of!(TrapFrame, scause) == 272);
+const _: () = assert!(core::mem::offset_of!(TrapFrame, stval) == 280);
+
+const TIMER_INTERRUPT_CODE: usize = 5;
+const PRINT_EVERY: usize = 10;
+const MAX_TICKS: usize = 50;
 
 unsafe extern "C" {
     fn trap_entry();
@@ -46,23 +58,23 @@ pub extern "C" fn trap_panic(scause: usize, sepc: usize, stval: usize, hartid: u
 pub extern "C" fn trap_handler(frame: *mut TrapFrame) {
     let frame = unsafe { &*frame };
 
-    let scause = &frame.scause;
+    let scause = frame.scause;
     let is_interrupt = scause & SCAUSE_INTERRUPT != 0;
 
     let code = scause & SCAUSE_CODE_MASK;
 
     if is_interrupt {
         match code {
-            5 => {
+            TIMER_INTERRUPT_CODE => {
                 tick();
                 set_next();
                 let n = get_ticks();
 
-                if n % 10 == 0 {
+                if n.is_multiple_of(PRINT_EVERY) {
                     println!("[hina] tick {n}");
                 }
 
-                if n >= 50 {
+                if n >= MAX_TICKS {
                     println!("[hina] timer test done");
                     sbi::shutdown();
                 }

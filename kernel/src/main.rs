@@ -48,8 +48,6 @@ pub extern "C" fn rust_main(hart_id: usize, dtb: usize) -> ! {
     loop {
         unsafe { asm!("wfi") }
     }
-
-    shutdown();
 }
 
 #[panic_handler]

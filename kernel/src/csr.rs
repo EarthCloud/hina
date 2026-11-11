@@ -1,22 +1,25 @@
 //! RISC-V Control and Status Registers
 //! At this stage, we only use it to turn on the interrupt
 
-#![allow(dead_code)] // TODO: remove after L1b uses the timer CSR helpers
-
 use core::arch::asm;
 
 // sie
-pub const SIE_SSIE: usize = 1 << 1;  // supervisor software
-pub const SIE_STIE: usize = 1 << 5;  // supervisor timer
-pub const SIE_SEIE: usize = 1 << 9;  // supervisor external
+#[allow(dead_code)] // reserved for later interrupt sources
+pub const SIE_SSIE: usize = 1 << 1; // supervisor software
+pub const SIE_STIE: usize = 1 << 5; // supervisor timer
+#[allow(dead_code)] // reserved for PLIC/external interrupts
+pub const SIE_SEIE: usize = 1 << 9; // supervisor external
 
 // sstatus
-pub const SSTATUS_SIE: usize = 1 << 1;   // global interrupt enable
-pub const SSTATUS_SPIE: usize = 1 << 5;  // previous SIE
-pub const SSTATUS_SPP: usize = 1 << 8;   // previous privilege
+pub const SSTATUS_SIE: usize = 1 << 1; // global interrupt enable
+#[allow(dead_code)] // reserved for user-mode trap return
+pub const SSTATUS_SPIE: usize = 1 << 5; // previous SIE
+#[allow(dead_code)] // reserved for user-mode trap return
+pub const SSTATUS_SPP: usize = 1 << 8; // previous privilege
 
 // sip
-pub const SIP_STIP: usize = 1 << 5;      // timer pending
+#[allow(dead_code)] // reserved for timer-pending debugging
+pub const SIP_STIP: usize = 1 << 5; // timer pending
 
 // scause
 pub const SCAUSE_INTERRUPT: usize = 1 << 63;
@@ -43,6 +46,7 @@ pub fn w_sie(value: usize) {
 }
 
 /// Supervisor Cause Register
+#[allow(dead_code)] // debug helper; trap.s reads this CSR directly
 #[inline(always)]
 pub fn r_scause() -> usize {
     let value: usize;
@@ -51,6 +55,7 @@ pub fn r_scause() -> usize {
 }
 
 /// Supervisor Exception Program Counter
+#[allow(dead_code)] // debug helper; trap.s reads this CSR directly
 #[inline(always)]
 pub fn r_sepc() -> usize {
     let value: usize;
@@ -59,6 +64,7 @@ pub fn r_sepc() -> usize {
 }
 
 /// Supervisor Trap Value
+#[allow(dead_code)] // debug helper; trap.s reads this CSR directly
 #[inline(always)]
 pub fn r_stval() -> usize {
     let value: usize;
