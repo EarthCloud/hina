@@ -3,20 +3,11 @@
 
 use core::arch::{asm, global_asm};
 
-use kernel::platform::qemu_virt as board;
-
-use crate::sbi::shutdown;
-
-mod console;
-mod csr;
-mod sbi;
-mod timer;
-mod trap;
+use kernel::{platform::qemu_virt as board, println, sbi::shutdown, timer, trap};
 
 const PROMPT: &str = "[hina]";
 
 global_asm!(include_str!("entry.s"));
-global_asm!(include_str!("trap.s"));
 
 #[unsafe(no_mangle)]
 pub extern "C" fn rust_main(hart_id: usize, dtb: usize) -> ! {

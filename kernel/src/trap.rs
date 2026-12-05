@@ -1,5 +1,9 @@
 //! Trap entry initialization and trap dispatch.
 
+use core::arch::global_asm;
+
+global_asm!(include_str!("trap.s"));
+
 use crate::csr::SCAUSE_CODE_MASK;
 use crate::csr::SCAUSE_INTERRUPT;
 use crate::csr::w_stvec;
