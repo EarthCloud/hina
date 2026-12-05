@@ -4,8 +4,8 @@ use crate::{
 };
 
 const WORD_BITS: usize = Word::BITS as usize;
-const FRAME_COUNT: usize = (MEMORY_END - MEMORY_START) / PAGE_SIZE;
-const BITMAP_WORDS: usize = FRAME_COUNT.div_ceil(WORD_BITS);
+pub(super) const FRAME_COUNT: usize = (MEMORY_END - MEMORY_START) / PAGE_SIZE;
+pub(super) const BITMAP_WORDS: usize = FRAME_COUNT.div_ceil(WORD_BITS);
 
 type Word = u64;
 
@@ -35,12 +35,17 @@ impl BitMap {
         self.words[word_index] &= !mask;
     }
 
-    pub(super) fn find_free(&self) -> Option<usize> {
-        for (word_index, &word) in self.words.iter().enumerate() {
-            let free = !word;
+    /// Add circular wrapping to free-space scanning,
+    /// with the memory allocator caching the position of the previous allocation.
+    pub(super) fn find_free_from(&self, start_word: usize) -> Option<usize> {
+        let start = start_word % BITMAP_WORDS;
+        // Start at start, and scan back to 0..start
+        for offset in 0..BITMAP_WORDS {
+            let word_index = (start + offset) % BITMAP_WORDS;
+            let free = !self.words[word_index];
             if free != 0 {
-                let offset = free.trailing_zeros() as usize;
-                return Some(word_index * WORD_BITS + offset);
+                let bit = free.trailing_zeros() as usize;
+                return Some(word_index * WORD_BITS + bit);
             }
         }
         None
