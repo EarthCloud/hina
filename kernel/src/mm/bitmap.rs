@@ -1,10 +1,6 @@
-use crate::{
-    mm::memory::PAGE_SIZE,
-    platform::qemu_virt::{MEMORY_END, MEMORY_START},
-};
+use crate::mm::memory::FRAME_COUNT;
 
-const WORD_BITS: usize = Word::BITS as usize;
-pub(super) const FRAME_COUNT: usize = (MEMORY_END - MEMORY_START) / PAGE_SIZE;
+pub(super) const WORD_BITS: usize = Word::BITS as usize;
 pub(super) const BITMAP_WORDS: usize = FRAME_COUNT.div_ceil(WORD_BITS);
 
 type Word = u64;
