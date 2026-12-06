@@ -3,9 +3,7 @@
 
 use core::arch::{asm, global_asm};
 
-use kernel::{
-    mm::memory as frame, platform::qemu_virt as board, println, sbi::shutdown, timer, trap,
-};
+use kernel::{mm::memory, platform::qemu_virt as board, println, sbi::shutdown, timer, trap};
 
 const PROMPT: &str = "[hina]";
 
@@ -36,12 +34,12 @@ pub extern "C" fn rust_main(hart_id: usize, dtb: usize) -> ! {
     println!("{PROMPT} plic: {:#x}", board::PLIC_BASE);
     println!("{PROMPT} virtio-mmio: {} devices", board::VIRTIO_COUNT);
 
-    let stats = frame::init(dtb);
+    let stats = memory::init(dtb);
     println!(
         "{PROMPT} frame: total={} free={} reserved={}",
         stats.total, stats.free, stats.reserved
     );
-    frame::self_test();
+    memory::self_test();
     println!("{PROMPT} frame self-test: ok");
 
     timer::init();
